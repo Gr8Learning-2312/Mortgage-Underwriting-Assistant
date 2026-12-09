@@ -141,53 +141,6 @@ Open http://localhost:8501. The sidebar shows a green check for the API key, the
 
 To use a remote MCP server or Critic, set `MCP_SERVER_URL` or `CRITIC_A2A_URL` in `.env` and restart the app. No code changes are needed.
 
-## Setup option B: Docker
-
-```bash
-git clone https://github.com/Gr8Learning-2312/Mortgage-Underwriting-Assistant.git
-cd Mortgage-Underwriting-Assistant
-cp .env.example .env          # Windows: copy .env.example .env  - then put your key in .env
-docker compose up --build
-```
-
-Open http://localhost:8501. Compose starts `mcp-server` (it builds the policy index on its first start, which takes about a minute), `critic-agent` and `app`, wired together by service name. The index, checkpoints and case registry live in the `storage` volume, so they survive restarts. Stop with `Ctrl+C`; `docker compose down -v` also deletes the volume.
-
-## Using the app
-
-| Tab | What it does |
-|---|---|
-| **New application** | Pick a sample case, upload a JSON file or paste JSON (same layout as `data/mortgage_test_cases.json`). Shows the key figures and the PII that will be removed, then runs the workflow with live progress. Tick *Send every decision to a senior underwriter* to force a human review on any case. |
-| **Results** | Every run: decision banner, risk score, conditions, credit memo, each specialist's analysis with the MCP tool calls behind it, the Critic's review, compliance checks, the Supervisor's plan, the audit trail, an optional AI executive summary and a Markdown report download. |
-| **Review queue** | Cases paused for sign-off. Approve the AI recommendation or override it (a written justification is required), and the run completes. |
-| **Evaluation** | Score completed runs with the six DeepEval metrics, with thresholds, PASS/FAIL and the judge's reasons. |
-| **How it works** | The live workflow graph and each agent's role. |
-
-### Command-line alternatives
-
-```bash
-python scripts/run_case.py --case 2                 # run sample case 2; prompts for review if needed
-python scripts/run_case.py --file my_app.json --force-review
-python scripts/run_eval.py --cases 1 2 3            # run and score cases; exit code 2 if any check fails
-```
-
-Both scripts need the MCP server and the Critic running, just like the app.
-
-## Running the tests
-
-```bash
-pytest
-```
-
-The suite needs no API key and no running services. It covers:
-
-- the calculators and case metrics;
-- PII removal and the bias screen;
-- policy ingestion and retrieval on the real PDF with deterministic fake embeddings;
-- the MCP server's tool registration and calls;
-- the Critic over real A2A JSON-RPC (in-process);
-- full graph runs with a scripted fake LLM: approve, Critic rework, pause then resume, forced review;
-- the DeepEval wiring.
-
 ## Configuration
 
 All settings live in `.env` (see [`.env.example`](.env.example) for the full list with comments). Environment variables override `.env`. The ones you are most likely to change:
