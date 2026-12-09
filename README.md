@@ -97,7 +97,7 @@ Run every command from the repo root.
 
 macOS / Linux:
 ```bash
-git clone <your-repo-url> mortgage-underwriting-agents
+git clone https://github.com/Gr8Learning-2312/Mortgage-Underwriting-Assistant.git
 cd mortgage-underwriting-agents
 python3.13 -m venv .venv
 source .venv/bin/activate
@@ -106,8 +106,8 @@ pip install -r requirements.txt
 
 Windows (PowerShell):
 ```powershell
-git clone <your-repo-url> mortgage-underwriting-agents
-cd mortgage-underwriting-agents
+git clone https://github.com/Gr8Learning-2312/Mortgage-Underwriting-Assistant.git
+cd Mortgage Underwriting Assistant
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
