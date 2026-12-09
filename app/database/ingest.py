@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import re
-import shutil
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -18,7 +17,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 from app.config import Settings
-from app.database.vectorstore import open_chroma
+from app.database.vectorstore import chroma_client, open_chroma
 
 logger = logging.getLogger(__name__)
 
@@ -72,11 +71,15 @@ def build_vectorstore(settings: Settings, embeddings: Embeddings, rebuild: bool 
     Returns:
         Number of chunks indexed
     """
-    if rebuild and settings.chroma_dir.exists():
-        shutil.rmtree(settings.chroma_dir)
     settings.chroma_dir.mkdir(parents=True, exist_ok=True)
-
     texts, metadatas = build_chunks(extract_policy_text(settings.policy_pdf_path))
+    if rebuild:
+        # Drop the collection through Chroma rather than deleting files: on Windows the SQLite file
+        # stays open in this process once any client has touched it, so the folder can't be removed.
+        try:
+            chroma_client(settings).delete_collection(settings.chroma_collection)
+        except Exception:  # collection does not exist yet
+            pass
     store = open_chroma(settings, embeddings)
     existing = store.get(include=[])["ids"]
     if existing:

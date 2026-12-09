@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise text files to LF in the repo (works for Windows, macOS and Linux checkouts and Docker).
+* text=auto eol=lf
+
+# Never convert line endings in binary files.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.sqlite binary

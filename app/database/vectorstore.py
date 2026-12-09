@@ -13,7 +13,7 @@ from app.config import Settings
 from app.errors import VectorStoreMissingError
 
 
-def _client(settings: Settings) -> chromadb.ClientAPI:
+def chroma_client(settings: Settings) -> chromadb.ClientAPI:
     return chromadb.PersistentClient(
         path=str(settings.chroma_dir),
         settings=ChromaSettings(anonymized_telemetry=False),
@@ -23,7 +23,7 @@ def _client(settings: Settings) -> chromadb.ClientAPI:
 def open_chroma(settings: Settings, embeddings: Embeddings) -> Chroma:
     """Return the LangChain Chroma wrapper over the persistent collection (created if absent)."""
     return Chroma(
-        client=_client(settings),
+        client=chroma_client(settings),
         collection_name=settings.chroma_collection,
         embedding_function=embeddings,
     )
@@ -34,7 +34,7 @@ def indexed_chunk_count(settings: Settings) -> int:
     if not settings.chroma_dir.exists():
         return 0
     try:
-        return _client(settings).get_collection(settings.chroma_collection).count()
+        return chroma_client(settings).get_collection(settings.chroma_collection).count()
     except Exception:  # collection missing or store unreadable
         return 0
 

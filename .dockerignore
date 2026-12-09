@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.venv
+venv
+storage
+**/__pycache__
+**/*.pyc
+*.egg-info
+.pytest_cache
+.deepeval
+.vscode
+.idea
+.DS_Store

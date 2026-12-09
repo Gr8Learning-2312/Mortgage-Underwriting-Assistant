@@ -220,6 +220,8 @@ Another process holds port 8765, 9105 or 8501, often an earlier copy of the same
 **5. `ModuleNotFoundError: No module named 'app'`, or packages missing.**
 The virtual environment is not active, or the requirements were installed into a different Python. Activate `.venv` (see Setup step 1), run `pip install -r requirements.txt` again (it also installs this project in editable mode), and run commands from the repo root. Check `python --version` shows 3.13.
 
+`pip show mortgage-underwriting-agents` should list the project. If it doesn't, check that `pyproject.toml` is in the repo root and that the last line of `requirements.txt` is `-e .`: that line installs the `app` package, and it needs `pyproject.toml` to work.
+
 **Also:**
 - A model error such as `401` or `model not found` means `OPENAI_API_KEY`, `OPENAI_BASE_URL` and `LLM_MODEL` need to agree. `429` means a rate limit: wait and retry.
 - On Windows, rebuilding the index while the MCP server is running fails because the files are locked. Stop the server first.

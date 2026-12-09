@@ -1,0 +1,62 @@
+# Starts the three services together:  docker compose up --build
+#   app          Streamlit UI               http://localhost:8501
+#   mcp-server   MCP tools (Streamable HTTP) http://localhost:8765/mcp
+#   critic-agent Critic A2A service          http://localhost:9105/.well-known/agent-card.json
+# All three read OPENAI_API_KEY (and any overrides) from .env.
+
+x-common: &common
+  build: .
+  image: mortgage-underwriting-agents:latest
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  mcp-server:
+    <<: *common
+    # Builds the policy index on first start (kept in the shared volume), then serves the tools.
+    command: >
+      sh -c "python scripts/build_vectorstore.py --skip-if-exists
+      && python -m app.mcp_tools.server --host 0.0.0.0 --port 8765"
+    ports:
+      - "8765:8765"
+    volumes:
+      - storage:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8765), 3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  critic-agent:
+    <<: *common
+    command: ["python", "-m", "app.a2a_critic.server", "--host", "0.0.0.0", "--port", "9105"]
+    environment:
+      # The Agent Card must advertise an address other containers can reach.
+      CRITIC_PUBLIC_URL: http://critic-agent:9105/
+    ports:
+      - "9105:9105"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9105/.well-known/agent-card.json', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  app:
+    <<: *common
+    environment:
+      MCP_SERVER_URL: http://mcp-server:8765/mcp
+      CRITIC_A2A_URL: http://critic-agent:9105
+    ports:
+      - "8501:8501"
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+      critic-agent:
+        condition: service_healthy
+
+volumes:
+  storage:

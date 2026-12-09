@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mortgage-underwriting-agents"
+version = "1.0.0"
+description = "Multi-agent mortgage underwriting with LangGraph, MCP, A2A, RAG, human-in-the-loop review and DeepEval."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra"
